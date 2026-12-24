@@ -1,0 +1,43 @@
+// PDF 頁頁順 6-7 — 離線支援
+// 每次更新網站時，改掉下面的版本字串，使用者下次開啟就會拿到新版。
+const VERSION = 'pdf67-v6.1-2026-12-23-1842';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const LIB_CACHE = 'pdf67-libs';   // CDN 上的元件網址都有固定版本號，下載一次即可長期使用
+const CDN = /(^|\.)(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com)$/;
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== LIB_CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // 工具本身：有網路就拿最新版，沒網路才用快取
+  if (url.origin === self.location.origin) {
+    e.respondWith(
+      fetch(req)
+        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // 程式元件（pdf.js、pdf-lib、OCR 等）：先用快取
+  if (CDN.test(url.hostname)) {
+    e.respondWith(caches.open(LIB_CACHE).then(async c => {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok || res.type === 'opaque') c.put(req, res.clone());
+      return res;
+    }));
+  }
+});
