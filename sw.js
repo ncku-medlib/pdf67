@@ -1,6 +1,6 @@
 // PDF 頁頁順 6-7 — 離線支援
 // 每次更新網站時，改掉下面的版本字串，使用者下次開啟就會拿到新版。
-const VERSION = 'pdf67-v6.1-2026-12-26-1446';
+const VERSION = 'pdf67-v6.1-2026-12-26-1513';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const LIB_CACHE = 'pdf67-libs';   // CDN 上的元件網址都有固定版本號，下載一次即可長期使用
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com)$/;
