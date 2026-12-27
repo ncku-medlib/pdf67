@@ -1,6 +1,6 @@
 // PDF67頁頁順 — 離線支援
 // 每次更新網站時，改掉下面的版本字串，使用者下次開啟就會拿到新版。
-const VERSION = 'pdf67-v6.1-2026-12-27-2033';
+const VERSION = 'pdf67-v6.1-2026-12-27-2053';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const LIB_CACHE = 'pdf67-libs';   // CDN 上的元件網址都有固定版本號，下載一次即可長期使用
 const SHARED = 'pdf67-shared';   // 從手機「分享」收到的檔案，暫存到工具讀取為止
